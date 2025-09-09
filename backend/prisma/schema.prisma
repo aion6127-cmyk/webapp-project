@@ -1,0 +1,264 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String         @id @default(cuid())
+  email            String?        @unique
+  name             String?
+  nickname         String?        @unique
+  role             String         @default("USER")
+  status           String         @default("PENDING")
+  avatarUrl        String?
+  color            String         @default("#00BCD4")
+  passwordHash     String?
+  googleId         String?        @unique
+  provider         String         @default("LOCAL")
+  emailVerified    Boolean        @default(false)
+  lastLoginAt      DateTime?
+  level            Int            @default(1)
+  xp               Int            @default(0)
+  territoriesCount Int            @default(0)
+  territoriesArea  Float          @default(0)
+  lastTerritories  String         @default("")
+  shoes            String         @default("{}")
+  integrations     String         @default("{}")
+  settingsJson     String         @default("{}")
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  claims           Claim[]
+  clanMembers      ClanMember[]
+  ownedClan        Clan?          @relation("ClanOwner")
+  ownedHexes       HexCell[]      @relation("HexOwnerUser")
+  hexEventsActed   HexEvent[]     @relation("HexEventActorUser")
+  refreshTokens    RefreshToken[]
+  reportedBy       Report[]       @relation("ReportedUser")
+  reports          Report[]       @relation("Reporter")
+  runs             Run[]
+  routes           Route[]
+  userQuests       UserQuest[]
+  territories      Territory[]      @relation("UserTerritories")
+
+  @@map("users")
+}
+
+model Run {
+  id         String     @id @default(cuid())
+  userId     String
+  startedAt  DateTime
+  finishedAt DateTime?
+  distanceM  Int        @default(0)
+  durationS  Int        @default(0)
+  avgPace    Float?
+  status     String     @default("running")
+  coordsLine String?    @db.Text
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  hexEvents  HexEvent[]
+  points     RunPoint[]
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("runs")
+}
+
+model Route {
+  id           String   @id @default(cuid())
+  userId       String
+  name         String?
+  title        String?
+  path         String   @default("[]")
+  sourceName   String?
+  sourceMime   String?
+  gpxData      String?
+  status       String   @default("PROCESSING")
+  distance     Float?
+  coordsLine   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("routes")
+}
+
+model RunPoint {
+  id        String   @id @default(cuid())
+  runId     String
+  ts        DateTime
+  lat       Float
+  lng       Float
+  accuracy  Float?
+  speed     Float?
+  cadence   Int?
+  elevation Float?
+  createdAt DateTime @default(now())
+  run       Run      @relation(fields: [runId], references: [id], onDelete: Cascade)
+
+  @@map("run_points")
+}
+
+model HexCell {
+  h3Index      String     @id @unique
+  baseCost     Int        @default(100)
+  flags        String     @default("{}")
+  ownerUserId  String?
+  ownerClanId  String?
+  controlScore Int        @default(0)
+  centroidLat  Float?
+  centroidLon  Float?
+  updatedAt    DateTime   @updatedAt
+  claims       Claim[]
+  ownerClan    Clan?      @relation("HexOwnerClan", fields: [ownerClanId], references: [id])
+  ownerUser    User?      @relation("HexOwnerUser", fields: [ownerUserId], references: [id])
+  events       HexEvent[]
+
+  @@index([centroidLon, centroidLat])
+  @@map("hex_cells")
+}
+
+model HexEvent {
+  id          String   @id @default(cuid())
+  h3Index     String
+  runId       String?
+  type        String
+  actorUserId String?
+  actorClanId String?
+  weight      Int      @default(1)
+  createdAt   DateTime @default(now())
+  actorClan   Clan?    @relation("HexEventActorClan", fields: [actorClanId], references: [id])
+  actorUser   User?    @relation("HexEventActorUser", fields: [actorUserId], references: [id])
+  run         Run?     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  hexCell     HexCell  @relation(fields: [h3Index], references: [h3Index], onDelete: Cascade)
+
+  @@map("hex_events")
+}
+
+model Clan {
+  id             String       @id @default(cuid())
+  name           String       @unique
+  tag            String       @unique
+  ownerId        String       @unique
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  members        ClanMember[]
+  owner          User         @relation("ClanOwner", fields: [ownerId], references: [id])
+  ownedHexes     HexCell[]    @relation("HexOwnerClan")
+  hexEventsActed HexEvent[]   @relation("HexEventActorClan")
+
+  @@map("clans")
+}
+
+model ClanMember {
+  userId       String
+  clanId       String
+  role         String   @default("member")
+  joinedAt     DateTime @default(now())
+  contribution Int      @default(0)
+  clan         Clan     @relation(fields: [clanId], references: [id], onDelete: Cascade)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, clanId])
+  @@map("clan_members")
+}
+
+model LeaderboardEntry {
+  id        String   @id @default(cuid())
+  scope     String
+  period    String
+  subjectId String
+  score     Int
+  rank      Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([scope, period, subjectId])
+  @@map("leaderboard_entries")
+}
+
+model Quest {
+  id         String      @id @default(cuid())
+  code       String      @unique
+  title      String
+  goal       String
+  reward     String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  userQuests UserQuest[]
+
+  @@map("quests")
+}
+
+model UserQuest {
+  userId      String
+  questId     String
+  progress    String    @default("{}")
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  quest       Quest     @relation(fields: [questId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, questId])
+  @@map("user_quests")
+}
+
+model Report {
+  id             String   @id @default(cuid())
+  reporterId     String
+  reportedUserId String?
+  type           String
+  payload        String
+  status         String   @default("pending")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  reportedUser   User?    @relation("ReportedUser", fields: [reportedUserId], references: [id])
+  reporter       User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  @@map("reports")
+}
+
+model SafeZone {
+  id        String   @id @default(cuid())
+  title     String
+  polygon   String
+  createdAt DateTime @default(now())
+
+  @@map("safe_zones")
+}
+
+model Claim {
+  id        String   @id @default(cuid())
+  userId    String
+  hexId     String
+  createdAt DateTime @default(now())
+  hex       HexCell  @relation(fields: [hexId], references: [h3Index])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("refresh_tokens")
+}
+
+model Territory {
+  id        String   @id @default(cuid())
+  ownerId   String
+  routes    String[] @default([])
+  geom      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  owner     User     @relation("UserTerritories", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("territories")
+}

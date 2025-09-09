@@ -1,0 +1,26 @@
+{
+  "name": "shape-service",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "killport": "kill-port ${SHAPE_SERVICE_PORT:-3003}",
+    "dev": "npm run killport && tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@mapbox/polyline": "^1.2.1",
+    "@turf/turf": "^7.2.0",
+    "express": "^4.19.2",
+    "fast-xml-parser": "^4.4.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.3.0",
+    "get-port": "^7.1.0",
+    "kill-port": "^2.0.1",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.4"
+  }
+}

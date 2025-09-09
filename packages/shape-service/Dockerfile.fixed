@@ -1,0 +1,25 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Копируем package*.json 
+COPY package*.json ./
+
+# Устанавливаем зависимости
+RUN npm install
+
+# Копируем исходный код
+COPY . .
+
+# Патчим файл route-to-area.ts с дополнительной нормализацией
+RUN sed -i 's/  \/\/ 6) запасной вариант/  \/\/ 6) запасной вариант/g; \
+    s/  \/\/ Логируем координаты для отладки/  \/\/ 7) ФИНАЛЬНАЯ НОРМАЛИЗАЦИЯ - гарантируем валидность полигона перед отдачей\n  poly = ensureRenderablePolygon(poly);\n  \n  \/\/ Удаляем мусорные дырки (площадь < 100 м²)\n  if (poly.geometry.coordinates.length > 1) {\n    const outer = poly.geometry.coordinates[0];\n    const holes = poly.geometry.coordinates.slice(1);\n    const validHoles = holes.filter(hole => {\n      const holePoly = turf.polygon([hole]);\n      return Math.abs(turf.area(holePoly)) > 100;\n    });\n    poly = turf.polygon([outer, ...validHoles]);\n  }\n  \n  \/\/ Гарантируем правильную ориентацию колец (внешнее - против часовой, внутренние - по часовой)\n  \/\/ @ts-ignore\n  poly = turf.rewind(poly, { reverse: false }) as Feature<Polygon>;\n  \n  \/\/ Чистим координаты от дублей и мусора\n  poly = turf.cleanCoords(poly) as Feature<Polygon>;\n  \n  \/\/ Логируем координаты для отладки/g' src/route-to-area.ts
+
+# Сборка
+RUN npm run build
+
+# Открываем порт
+EXPOSE 3003
+
+# Запуск
+CMD ["npm", "start"]

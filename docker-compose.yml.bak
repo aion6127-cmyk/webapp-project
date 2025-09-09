@@ -1,0 +1,95 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [appnet]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      API_PORT: 3000
+      DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/app
+      NODE_ENV: production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [appnet]
+    expose:
+      - "3000"
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        VITE_API_BASE: https://runandclaim.ru
+    restart: unless-stopped
+    env_file: .env
+    networks: [appnet]
+    expose:
+      - "8080"
+
+  gitea:
+    image: gitea/gitea:1.22
+    restart: unless-stopped
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__server__ROOT_URL=https://git.admin.runandclaim.ru/
+      - GITEA__server__DOMAIN=git.admin.runandclaim.ru
+      - GITEA__server__HTTP_PORT=3000
+    volumes:
+      - gitea:/data
+    networks: [appnet]
+    expose:
+      - "3000"
+    ports:
+      - "2222:22"
+
+  shape-service:
+    build: ./packages/shape-service
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: 3003
+      NODE_ENV: production
+    networks: [appnet]
+    expose:
+      - "3003"
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [backend, admin, gitea]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [appnet]
+
+volumes:
+  pgdata:
+  caddydata:
+  caddyconfig:
+  gitea:
+
+networks:
+  appnet:
+    driver: bridge
+

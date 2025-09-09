@@ -1,0 +1,25 @@
+:root{
+  --bg:#F5F7FA;--card:#fff;--text:#0F172A;--muted:#64748B;--line:#EEF2F7;
+  --brand:#2E6AF6;--brand-weak:#E5EEFF;--success:#22C55E;--warn:#EAB308;--danger:#EF4444;
+  --r:12px;--pad:16px;--shadow:0 1px 4px rgba(16,24,40,.06);
+}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:var(--pad)}
+.row{display:grid;grid-template-columns:180px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#fff}
+.btn{padding:10px 14px;border-radius:10px}
+.btn-ghost{border:1px solid var(--line);background:#fff}
+.btn-primary{border:none;background:var(--brand);color:#fff}
+.label{color:var(--muted)}
+.input{padding:10px 12px;border:1px solid var(--line);border-radius:10px;width:100%}
+.sticky-actions{position:sticky;bottom:0;background:transparent;padding-top:8px;display:flex;justify-content:flex-end;gap:8px}
+/* сетка карточек на странице */
+.dash{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.span-4{grid-column:span 4}
+@media (max-width:1280px){.span-4{grid-column:span 6}}
+@media (max-width:980px){.span-4{grid-column:span 12}}
+/* прозрачная белая кнопка (как для Upload) */
+.btn-outline{background:#fff;border:1px solid var(--line);color:#0F172A}
+.btn-outline:hover{background:#fafafa}
+/* dropzone под пустой список */
+.dropzone{border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;background:#fff}
+.dropzone.drag{background:#FAFCFF;border-color:#BBD2FF}

@@ -1,0 +1,215 @@
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+
+// Middleware
+app.use(express.json());
+app.use(cors());
+
+// In-memory storage
+const routes = new Map();
+
+// Database connection
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+// In-memory users (fallback)
+const inMemoryUsers = [
+  { id: 'user-1', email: 'admin@runandclaim.ru', name: 'Admin' }
+];
+
+// Auth
+app.post("/api/v1/auth/login", (req, res) => {
+  console.log('Auth request received:', req.body);
+  const { email, password } = req.body;
+  
+  // Добавим новые учетные данные
+  if ((email === 'admin@runandclaim.com' && password === 'admin123') ||
+      (email === 'insperative@yandex.ru' && password === 'secret')) {
+    
+    const userData = { 
+      id: 'user-1', 
+      email, 
+      name: 'Admin', 
+      role: 'ADMIN',
+      status: 'ACTIVE'
+    };
+    
+    const response = { 
+      token: 'fake-jwt-token-' + Date.now(), 
+      user: userData
+    };
+    
+    console.log('Auth successful, sending response:', response);
+    res.json(response);
+  } else {
+    console.log('Auth failed: invalid credentials');
+    res.status(401).json({ error: 'Invalid credentials' });
+  }
+});
+
+// Routes
+app.get("/api/v1/users", async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const pageSize = parseInt(req.query.pageSize) || 10;
+    
+    // Try to get users from database
+    const dbUsers = await prisma.user.findMany({
+      orderBy: { createdAt: 'desc' }
+    });
+    
+    if (dbUsers.length > 0) {
+      const users = dbUsers.map(u => ({
+        id: u.id,
+        email: u.email,
+        name: u.name,
+        role: u.role,
+        status: u.status,
+        color: u.color,
+        provider: u.provider,
+        createdAt: u.createdAt.toISOString(),
+        updatedAt: u.updatedAt.toISOString()
+      }));
+      
+      res.json({
+        items: users,
+        total: users.length,
+        page,
+        pageSize
+      });
+    } else {
+      // Fallback to in-memory users
+      const users = inMemoryUsers.map(u => ({ 
+        ...u, 
+        routeCount: 0,
+        role: 'ADMIN',
+        status: 'ACTIVE',
+        color: '#1890ff',
+        provider: 'LOCAL',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      }));
+      
+      res.json({
+        items: users,
+        total: users.length,
+        page,
+        pageSize
+      });
+    }
+  } catch (error) {
+    console.error('Database error:', error);
+    // Fallback to in-memory users
+    const users = inMemoryUsers.map(u => ({ 
+      ...u, 
+      routeCount: 0,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      color: '#1890ff',
+      provider: 'LOCAL',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    }));
+    
+    res.json({
+      items: users,
+      total: users.length,
+      page,
+      pageSize
+    });
+  }
+});
+
+app.get("/api/v1/users/:userId", (req, res) => {
+  const user = inMemoryUsers.find(u => u.id === req.params.userId);
+  if (!user) return res.status(404).json({ error: "User not found" });
+  
+  const userRoutes = Array.from(routes.values()).filter(r => r.userId === req.params.userId);
+  console.log(`User ${req.params.userId} has ${userRoutes.length} routes:`, userRoutes.map(r => r.id));
+  
+  res.json({
+    ...user,
+    role: 'ADMIN',
+    status: 'ACTIVE', 
+    color: '#1890ff',
+    provider: 'LOCAL',
+    routeCount: userRoutes.length,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  });
+});
+
+app.get("/api/v1/users/:userId/routes", (req, res) => {
+  try {
+    const { userId } = req.params;
+    const userRoutes = Array.from(routes.values())
+        .filter(route => route.userId === userId)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    
+    res.json(userRoutes.map(route => ({
+      id: route.id,
+      coordinates: route.coordsLine || route.coordinates || '',
+      distanceKm: route.distance || route.distanceKm || 0,
+      createdAt: route.createdAt
+    })));
+  } catch (error) {
+    console.error("Routes error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.post("/api/v1/users/:userId/routes", (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { coordinates, distanceKm, source = 'gpx' } = req.body;
+    
+    if (!coordinates) {
+      return res.status(400).json({ error: "coordinates required" });
+    }
+    
+        const routeId = `route-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const route = {
+      id: routeId,
+      userId,
+      coordsLine: coordinates,
+      coordinates,
+      distance: distanceKm || 0,
+      distanceKm: distanceKm || 0,
+      source,
+      createdAt: new Date().toISOString()
+    };
+    
+    // Save to memory
+    routes.set(routeId, route);
+    
+    console.log(`✅ Route created: ${routeId} for user ${userId}`);
+    res.json(route);
+  } catch (error) {
+    console.error("Create route error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+app.delete("/api/v1/users/:userId/routes/:routeId", (req, res) => {
+  try {
+    const { routeId } = req.params;
+    
+    if (routes.has(routeId)) {
+      routes.delete(routeId);
+      console.log(`✅ Route deleted: ${routeId}`);
+      res.json({ success: true });
+    } else {
+      res.status(404).json({ error: "Route not found" });
+    }
+  } catch (error) {
+    console.error("Delete route error:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+const port = process.env.PORT || 3002;
+app.listen(port, "0.0.0.0", () => {
+  console.log(`🚀 Simple API running on port ${port}`);
+});

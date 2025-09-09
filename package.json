@@ -1,0 +1,25 @@
+{
+  "scripts": {
+    "prestart:dev": "node scripts/setup-ports.js",
+    "start:dev": "npm run killport && nest start --watch",
+    "start:api": "cd apps/api && npm run start:dev",
+    "start:admin": "cd apps/admin && npm run dev",
+    "start": "npm run prestart:dev && concurrently \"npm run start:api\" \"npm run start:admin\"",
+    "killport": "npx kill-port 3001 8080 8081"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "dotenv": "^16.6.1",
+    "kill-port": "^2.0.1",
+    "prisma": "^6.14.0"
+  },
+  "dependencies": {
+    "@mapbox/polyline": "^1.2.1",
+    "@prisma/client": "^6.14.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "nanoid": "^5.1.5",
+    "xml2js": "^0.6.2",
+    "xmldom": "^0.6.0"
+  }
+}

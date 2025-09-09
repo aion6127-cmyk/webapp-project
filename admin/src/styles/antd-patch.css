@@ -1,0 +1,10 @@
+
+
+/* Прямоугольная пагинация — перебиваем «в лоб» */
+.rc-pagination .ant-pagination-item,
+.rc-pagination .ant-pagination-prev .ant-pagination-item-link,
+.rc-pagination .ant-pagination-next .ant-pagination-item-link{
+  width:32px;height:32px;line-height:30px;border:1px solid #E6E8EB !important;border-radius:8px !important;
+}
+.rc-pagination .ant-pagination-item a{display:block;}
+.rc-pagination .ant-pagination-item-active{border-color:#1A73E8 !important;}

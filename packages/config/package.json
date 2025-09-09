@@ -1,0 +1,10 @@
+{
+  "name": "@run-and-claim/config",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./tsconfig.base.json",
+  "files": ["tsconfig.base.json", "tsconfig.build.json"],
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,180 @@
+/**
+ * CSS переменные для типографики HarmonyOS Sans
+ * Автоматически генерируется из typography.ts
+ */
+
+:root {
+  /* Семейство шрифтов */
+  --font-family: "HarmonyOS Sans", "Inter", "Roboto", "Helvetica Neue", Arial, sans-serif;
+  
+  /* Размеры шрифтов */
+  --font-size-base: 14px;    /* Body (base) - основной текст, таблицы */
+  --font-size-lg: 16px;      /* Body (large) - увеличенный основной текст */
+  --font-size-sm: 12px;      /* Small/Label - подписи, лейблы форм */
+  --font-size-xs: 10px;      /* Extra Small - очень мелкий текст */
+  --font-size-h1: 24px;      /* H1 - заголовки страниц */
+  --font-size-h2: 20px;      /* H2 - блоки/секции */
+  --font-size-h3: 18px;      /* H3 - подзаголовки/карточки */
+  
+  /* Веса шрифтов */
+  --font-weight-regular: 400;   /* Regular - основной текст */
+  --font-weight-medium: 500;    /* Medium - заголовки, акценты */
+  --font-weight-semibold: 600;  /* Semibold - важные заголовки */
+  --font-weight-bold: 700;      /* Bold - очень важные заголовки */
+  
+  /* Высота строк */
+  --line-height-tight: 1.2;     /* Для заголовков */
+  --line-height-normal: 1.4;    /* Для основного текста */
+  --line-height-relaxed: 1.6;   /* Для длинных абзацев */
+  --line-height-loose: 1.8;     /* Для очень длинных текстов */
+  
+  /* Цвета текста */
+  --color-text-primary: #1d1d1f;    /* Основной текст */
+  --color-text-secondary: #86868b;  /* Вторичный текст */
+  --color-text-tertiary: #c7c7cc;   /* Третичный текст */
+  --color-text-hint: #8c8c8c;       /* Подсказки, второстепенный текст */
+  --color-text-disabled: #c7c7cc;   /* Отключенный текст */
+  --color-text-inverse: #ffffff;     /* Инвертированный текст (на темном фоне) */
+  
+  /* Межбуквенные и межсловные интервалы */
+  --letter-spacing-tight: -0.02em;   /* Уплотненный межбуквенный интервал */
+  --letter-spacing-normal: 0em;      /* Обычный межбуквенный интервал */
+  --letter-spacing-wide: 0.02em;     /* Расширенный межбуквенный интервал */
+  --word-spacing-tight: -0.05em;     /* Уплотненный межсловный интервал */
+  --word-spacing-normal: 0em;        /* Обычный межсловный интервал */
+  --word-spacing-wide: 0.05em;       /* Расширенный межсловный интервал */
+}
+
+/* Готовые типографические классы */
+.text-h1 {
+  font-family: var(--font-family);
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-h2 {
+  font-family: var(--font-family);
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-h3 {
+  font-family: var(--font-family);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-body-lg {
+  font-family: var(--font-family);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-small {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-secondary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-label {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+.text-hint {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-hint);
+  margin: 0;
+  padding: 0;
+}
+
+.text-disabled {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-normal);
+  color: var(--color-text-disabled);
+  margin: 0;
+  padding: 0;
+}
+
+/* Утилиты для выравнивания */
+.text-left { text-align: left; }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-justify { text-align: justify; }
+
+/* Утилиты для трансформации */
+.text-uppercase { text-transform: uppercase; }
+.text-lowercase { text-transform: lowercase; }
+.text-capitalize { text-transform: capitalize; }
+
+/* Утилиты для декорации */
+.text-underline { text-decoration: underline; }
+.text-line-through { text-decoration: line-through; }
+.text-no-decoration { text-decoration: none; }
+
+/* Утилиты для переноса */
+.text-break { word-break: break-word; }
+.text-nowrap { white-space: nowrap; }
+.text-wrap { white-space: normal; }
+
+/* Утилиты для обрезки */
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Утилиты для многострочной обрезки */
+.text-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.text-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

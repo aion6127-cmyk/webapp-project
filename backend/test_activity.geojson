@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Running Activity",
+        "type": "run",
+        "source": "Huawei Health",
+        "timestamp": "2025-08-21T19:29:11.124Z"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            25.2797,
+            54.6872
+          ],
+          [
+            25.28,
+            54.6875
+          ],
+          [
+            25.2803,
+            54.6878
+          ],
+          [
+            25.2806,
+            54.6881
+          ],
+          [
+            25.2809,
+            54.6884
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  auto_https disable_redirects
+}
+
+runandclaim.ru, admin.runandclaim.ru {
+  encode gzip
+
+  @api {
+    path /api/*
+  }
+
+  @assets {
+    path /assets/*
+  }
+  
+  # CORS preflight
+  @cors_preflight {
+    method OPTIONS
+    path /api/*
+  }
+
+  handle @cors_preflight {
+    header Access-Control-Allow-Origin {http.request.header.Origin}
+    header Access-Control-Allow-Methods GET,POST,PUT,PATCH,DELETE,OPTIONS
+    header Access-Control-Allow-Headers Content-Type, Authorization, X-Requested-With
+    header Access-Control-Allow-Credentials true
+    respond  204
+  }
+
+  # API proxy - добавляем CORS заголовки только в Caddy
+  handle @api {
+    header Access-Control-Allow-Origin {http.request.header.Origin}
+    header Access-Control-Allow-Credentials true
+    reverse_proxy http://app_backend_1:3000 {
+      header_up Host {host}
+      header_up X-Real-IP {remote}
+      header_up X-Forwarded-For {remote}
+      header_up X-Forwarded-Proto {scheme}
+    }
+  }
+
+  # Assets and static files
+  handle @assets {
+    reverse_proxy http://app_admin_1:8080
+  }
+
+  # Default - serve admin
+  handle {
+    reverse_proxy http://app_admin_1:8080
+  }
+}
+
+# GitLab HTTP
+git.admin.runandclaim.ru:80 {
+  encode gzip
+  tls internal
+  reverse_proxy http://localhost:8929 {
+    header_up Host {host}
+    header_up X-Real-IP {remote}
+  }
+}
+
+# GitLab HTTPS
+git.admin.runandclaim.ru:443 {
+  encode gzip
+  tls internal
+  reverse_proxy http://localhost:8929 {
+    header_up Host {host}
+    header_up X-Real-IP {remote}
+  }
+}

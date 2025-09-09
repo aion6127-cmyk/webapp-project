@@ -1,0 +1,9 @@
+.app-sider { background:#FFF; border-right:1px solid #E6E8EB; }
+.app-sider .ant-menu { border-inline-end:0; }
+.app-sider .ant-menu-item { height:44px; margin:4px 8px; border-radius:8px; }
+.app-sider .ant-menu-item:hover { background:#F2F6FF; }
+.app-sider .ant-menu-light .ant-menu-item-selected { background:#EAF2FF; font-weight:600; }
+
+/* на случай если старый Sidebar где-то рендерит Card — гасим внутри сайдбара */
+.app-sider .ant-card, .app-sider .ant-card-bordered { background:transparent; border:none; box-shadow:none; }
+.app-sider .ant-card-body { padding:0; }

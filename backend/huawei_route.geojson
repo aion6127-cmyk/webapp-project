@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Huawei Route",
+        "activity": "running"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [37.9667, 55.8167],
+          [37.9668, 55.8168],
+          [37.9669, 55.8169]
+        ]
+      }
+    }
+  ]
+}

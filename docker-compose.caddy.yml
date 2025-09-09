@@ -1,0 +1,23 @@
+version: "3.9"
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: app_caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile-test:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [appnet]
+
+volumes:
+  caddydata:
+  caddyconfig:
+
+networks:
+  appnet:
+    name: app_appnet
